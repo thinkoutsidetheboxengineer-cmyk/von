@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SNAKE GAME</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Arial', sans-serif;
+        }
+
+        .game-container {
+            background: rgba(0, 0, 0, 0.8);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            text-align: center;
+            color: #fff;
+        }
+
+        .title {
+            font-size: 32px;
+            color: #c41e3a;
+            margin-bottom: 15px;
+            text-shadow: 0 0 10px #c41e3a;
+            font-weight: bold;
+        }
+
+        .score-display {
+            font-size: 18px;
+            color: #ffffff;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        #gameCanvas {
+            border: 3px solid #00cc00;
+            background: #1a1a1a;
+            display: block;
+            margin: 20px auto;
+            box-shadow: 0 0 15px rgba(0, 204, 0, 0.5);
+        }
+
+        .instructions {
+            font-size: 14px;
+            color: #ffffff;
+            margin-top: 15px;
+            padding: 10px;
+            background: rgba(196, 30, 58, 0.1);
+            border-radius: 5px;
+        }
+
+        .proposal-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .proposal-modal {
+            background: linear-gradient(135deg, #8b0000 0%, #600000 100%);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            color: white;
+            max-width: 500px;
+            box-shadow: 0 0 30px rgba(139, 0, 0, 0.8);
+        }
+
+        .proposal-text {
+            font-size: 28px;
+            margin-bottom: 30px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .yes-btn, .no-btn {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .yes-btn {
+            background: #8b0000;
+            color: white;
+            box-shadow: 0 4px 15px rgba(139, 0, 0, 0.4);
+        }
+
+        .yes-btn:hover {
+            background: #b22222;
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(139, 0, 0, 0.6);
+        }
+
+        .no-btn {
+            background: #ffd700;
+            color: #333;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+        }
+
+        .no-btn:hover {
+            background: #ffed4e;
+            transform: scale(1.05);
+        }
+
+        .acceptance-container {
+            display: none;
+        }
+
+        .confirmation-question {
+            font-size: 24px;
+            margin-bottom: 25px;
+            font-weight: bold;
+        }
+
+        .confirmation-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .confirm-btn {
+            padding: 12px 20px;
+            font-size: 15px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .confirm-yes {
+            background: #8b0000;
+            color: white;
+        }
+
+        .confirm-yes:hover {
+            background: #b22222;
+            transform: scale(1.03);
+        }
+
+        .confirm-no {
+            background: #87ceeb;
+            color: white;
+        }
+
+        .confirm-no:hover {
+            background: #6bbfe0;
+            transform: scale(1.03);
+        }
+
+        .acceptance-text {
+            font-size: 22px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+        }
+
+        .qr-code-container {
+            margin: 30px 0;
+            display: none;
+        }
+
+        .qr-code-label {
+            font-size: 18px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        #qrCode {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .restart-btn {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 10px;
+            background: #8b0000;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 20px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(139, 0, 0, 0.4);
+        }
+
+        .restart-btn:hover {
+            background: #b22222;
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(139, 0, 0, 0.6);
+        }
+
+        .start-btn {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 10px;
+            background: #8b0000;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(139, 0, 0, 0.4);
+        }
+
+        .start-btn:hover {
+            background: #b22222;
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(139, 0, 0, 0.6);
+        }
+
+        .start-btn.hidden {
+            display: none;
+        }
+
+        .game-over-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .game-over-modal {
+            background: linear-gradient(135deg, #8b0000 0%, #600000 100%);
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            color: white;
+            max-width: 500px;
+            box-shadow: 0 0 30px rgba(139, 0, 0, 0.8);
+        }
+
+        .game-over-title {
+            font-size: 32px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .game-over-score {
+            font-size: 24px;
+            margin-bottom: 30px;
+            font-weight: bold;
+        }
+
+        .game-over-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .game-over-btn {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .retry-btn {
+            background: #00cc00;
+            color: black;
+            box-shadow: 0 4px 15px rgba(0, 204, 0, 0.4);
+        }
+
+        .retry-btn:hover {
+            background: #00ff00;
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0, 204, 0, 0.6);
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <h1 class="title">SNAKE GAME</h1>
+        <div class="score-display">Apples: <span id="appleCount">0</span> | Score: <span id="score">0</span></div>
+        <button class="start-btn" id="startBtn" onclick="startGame()">START GAME ▶️</button>
+        <canvas id="gameCanvas" width="400" height="400"></canvas>
+        <div class="instructions">
+            Use Arrow Keys to control the snake and eat the red apples! 🍎
+        </div>
+    </div>
+
+    <div id="proposalContainer" class="proposal-container">
+        <div class="proposal-modal">
+            <div id="proposalStep">
+                <div class="proposal-text">Would you be my Valentine date, baby??🥺  </div>
+                <div class="button-group">
+                    <button class="yes-btn" onclick="handleYes()">YES ❤️</button>
+                    <button class="no-btn" id="noBtn" onclick="handleNo()">NO ❌</button>
+                </div>
+            </div>
+
+            <div id="confirmationStep" class="acceptance-container">
+                <div class="confirmation-question">Is this your final decision, baby? 🥹 </div>
+                <div class="confirmation-buttons">
+                    <button class="confirm-btn confirm-yes" onclick="handleYesConfirm()">YES, I'm 100% sure! 💖</button>
+                    <button class="confirm-btn confirm-no" onclick="handleNoConfirm()">NO, Let me think……hmnnnnnn🤔💭</button>
+                </div>
+            </div>
+
+            <div id="acceptanceStep" class="acceptance-container">
+                <div class="acceptance-text">Ackkkkkk, I'm the luckiest person ever! Thank you for accepting my proposal, baby! I love you so much, baby! ❤️😘</div>
+                <div class="qr-code-container">
+                    <div class="qr-code-label">Scan for Our Date Agenda 📅</div>
+                    <div id="qrCode"></div>
+                </div>
+                <button class="restart-btn" onclick="restartGame()">Play Again 🎮</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="gameOverContainer" class="game-over-container">
+        <div class="game-over-modal">
+            <div class="game-over-title">GAME OVER!</div>
+            <div class="game-over-score">Final Score: <span id="finalScore">0</span></div>
+            <div class="game-over-buttons">
+                <button class="game-over-btn retry-btn" onclick="retryGame()">Retry 🎮</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Game variables
+        const gridSize = 20;
+        const tileCount = canvas.width / gridSize;
+        let snake = [{ x: 10, y: 10 }];
+        let direction = { x: 1, y: 0 };
+        let nextDirection = { x: 1, y: 0 };
+        let apples = [];
+        let applesEaten = 0;
+        let longan = null;
+        let longansEaten = 0;
+        let firstLonganEaten = false;
+        let gameRunning = true;
+        let gameSpeed = 100;
+
+        // Don't start game automatically, wait for start button
+        let gameInterval;
+
+        // Keyboard controls
+        document.addEventListener('keydown', (e) => {
+            if (!gameRunning) return;
+            
+            switch(e.key) {
+                case 'ArrowUp':
+                    if (direction.y === 0) nextDirection = { x: 0, y: -1 };
+                    break;
+                case 'ArrowDown':
+                    if (direction.y === 0) nextDirection = { x: 0, y: 1 };
+                    break;
+                case 'ArrowLeft':
+                    if (direction.x === 0) nextDirection = { x: -1, y: 0 };
+                    break;
+                case 'ArrowRight':
+                    if (direction.x === 0) nextDirection = { x: 1, y: 0 };
+                    break;
+            }
+            e.preventDefault();
+        });
+
+        function updateGame() {
+            direction = nextDirection;
+            
+            // Move snake
+            const head = { x: snake[0].x + direction.x, y: snake[0].y + direction.y };
+
+            // Check wall collision
+            if (head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount) {
+                gameOver();
+                return;
+            }
+
+            // Check self collision
+            if (snake.some(segment => segment.x === head.x && segment.y === head.y)) {
+                gameOver();
+                return;
+            }
+
+            snake.unshift(head);
+
+            // Check apple collision
+            let ateApple = false;
+            apples = apples.filter(apple => {
+                if (apple.x === head.x && apple.y === head.y) {
+                    ateApple = true;
+                    applesEaten++;
+                    document.getElementById('appleCount').textContent = applesEaten;
+                    document.getElementById('score').textContent = applesEaten * 10;
+                    return false;
+                }
+                return true;
+            });
+
+            if (ateApple) {
+                spawnApple();
+                
+                // Check if we should spawn first longan (after 5 apples)
+                if (applesEaten === 5 && !firstLonganEaten) {
+                    spawnLongan();
+                }
+                
+                // Check if we should spawn second longan (after 10 apples)
+                if (applesEaten === 10 && firstLonganEaten) {
+                    spawnLongan();
+                }
+
+                // Snake grows (don't remove tail)
+            } else {
+                snake.pop();
+            }
+
+            // Check longan collision
+            if (longan && head.x === longan.x && head.y === longan.y) {
+                longansEaten++;
+                document.getElementById('score').textContent = applesEaten * 10 + longansEaten * 50;
+                
+                if (longansEaten === 1) {
+                    firstLonganEaten = true;
+                    longan = null;
+                } else if (longansEaten === 2) {
+                    // If eaten 2 longans, show proposal
+                    gameRunning = false;
+                    clearInterval(gameInterval);
+                    showProposal();
+                    return;
+                }
+            }
+
+            draw();
+        }
+
+        function spawnApple() {
+            let newApple;
+            let valid = true;
+            do {
+                valid = true;
+                newApple = {
+                    x: Math.floor(Math.random() * tileCount),
+                    y: Math.floor(Math.random() * tileCount)
+                };
+
+                // Check if apple spawns on snake
+                if (snake.some(segment => segment.x === newApple.x && segment.y === newApple.y)) {
+                    valid = false;
+                }
+
+                // Check if apple spawns on longan
+                if (longan && longan.x === newApple.x && longan.y === newApple.y) {
+                    valid = false;
+                }
+            } while (!valid);
+
+            apples.push(newApple);
+        }
+
+        function spawnLongan() {
+            let valid = true;
+            do {
+                valid = true;
+                longan = {
+                    x: Math.floor(Math.random() * tileCount),
+                    y: Math.floor(Math.random() * tileCount)
+                };
+
+                if (snake.some(segment => segment.x === longan.x && segment.y === longan.y)) {
+                    valid = false;
+                }
+
+                if (apples.some(apple => apple.x === longan.x && apple.y === longan.y)) {
+                    valid = false;
+                }
+            } while (!valid);
+        }
+
+        function draw() {
+            // Clear canvas
+            ctx.fillStyle = '#1a1a1a';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // Draw grid
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 0.5;
+            for (let i = 0; i <= tileCount; i++) {
+                ctx.beginPath();
+                ctx.moveTo(i * gridSize, 0);
+                ctx.lineTo(i * gridSize, canvas.height);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(0, i * gridSize);
+                ctx.lineTo(canvas.width, i * gridSize);
+                ctx.stroke();
+            }
+
+            // Draw snake
+            snake.forEach((segment, index) => {
+                if (index === 0) {
+                    // Head
+                    ctx.fillStyle = '#00ff00';
+                    ctx.shadowColor = '#00ff00';
+                    ctx.shadowBlur = 10;
+                } else {
+                    // Body
+                    ctx.fillStyle = '#00cc00';
+                    ctx.shadowColor = 'transparent';
+                    ctx.shadowBlur = 0;
+                }
+                ctx.fillRect(segment.x * gridSize + 1, segment.y * gridSize + 1, gridSize - 2, gridSize - 2);
+                ctx.shadowColor = 'transparent';
+            });
+
+            // Draw apples
+            apples.forEach(apple => {
+                ctx.fillStyle = '#ff0000';
+                ctx.shadowColor = '#ff0000';
+                ctx.shadowBlur = 8;
+                ctx.beginPath();
+                ctx.arc(apple.x * gridSize + gridSize / 2, apple.y * gridSize + gridSize / 2, gridSize / 2 - 2, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Draw longan if spawned
+            if (longan) {
+                ctx.fillStyle = '#ff69b4';
+                ctx.shadowColor = '#ff1493';
+                ctx.shadowBlur = 15;
+                ctx.beginPath();
+                ctx.arc(longan.x * gridSize + gridSize / 2, longan.y * gridSize + gridSize / 2, gridSize / 2 + 2, 0, Math.PI * 2);
+                ctx.fill();
+                
+                // Draw inner circle for longan effect
+                ctx.fillStyle = '#ff1493';
+                ctx.beginPath();
+                ctx.arc(longan.x * gridSize + gridSize / 2, longan.y * gridSize + gridSize / 2, gridSize / 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            ctx.shadowColor = 'transparent';
+        }
+
+        function gameOver() {
+            gameRunning = false;
+            clearInterval(gameInterval);
+            document.getElementById('finalScore').textContent = applesEaten * 10 + longansEaten * 50;
+            document.getElementById('gameOverContainer').style.display = 'flex';
+        }
+
+        function retryGame() {
+            document.getElementById('gameOverContainer').style.display = 'none';
+            restartGame();
+            startGame();
+        }
+
+        function showProposal() {
+            document.getElementById('proposalContainer').style.display = 'flex';
+            document.getElementById('proposalStep').style.display = 'block';
+            document.getElementById('confirmationStep').style.display = 'none';
+            document.getElementById('acceptanceStep').style.display = 'none';
+        }
+
+        let noClickCount = 0;
+
+        function handleNo() {
+            noClickCount++;
+            const noBtn = document.getElementById('noBtn');
+            
+            // Move button to random position on screen
+            const randomX = Math.random() * (window.innerWidth - 150);
+            const randomY = Math.random() * (window.innerHeight - 100);
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = randomX + 'px';
+            noBtn.style.top = randomY + 'px';
+            
+            // Add shake animation
+            noBtn.style.animation = 'none';
+            setTimeout(() => {
+                noBtn.style.animation = 'shake 0.3s';
+            }, 10);
+            
+            // After a few clicks, force yes
+            if (noClickCount > 4) {
+                handleYes();
+            }
+        }
+
+        function handleYes() {
+            document.getElementById('proposalStep').style.display = 'none';
+            document.getElementById('confirmationStep').style.display = 'block';
+        }
+
+        function handleYesConfirm() {
+            document.getElementById('confirmationStep').style.display = 'none';
+            document.getElementById('acceptanceStep').style.display = 'block';
+            
+            // Show different message based on whether user clicked NO before
+            const acceptanceText = document.querySelector('.acceptance-text');
+            if (noClickCount > 0) {
+                acceptanceText.textContent = 'Ah, okay. You don\'t love me anymore. 😭';
+            }
+            
+            // Generate QR code with date agenda
+            const qrContainer = document.getElementById('qrCode');
+            qrContainer.innerHTML = ''; // Clear previous QR code
+            
+            const dateAgenda = 'Date Agenda:\n📍 Romantic Dinner\n🎬 Movie Time\n🌙 Stargazing\n💕 Special Surprise!';
+            
+            new QRCode(qrContainer, {
+                text: dateAgenda,
+                width: 250,
+                height: 250,
+                colorDark: '#ff1493',
+                colorLight: '#ffffff',
+                correctLevel: QRCode.CorrectLevel.H
+            });
+            
+            document.querySelector('.qr-code-container').style.display = 'block';
+        }
+
+        function handleNoConfirm() {
+            document.getElementById('confirmationStep').style.display = 'none';
+            document.getElementById('proposalStep').style.display = 'block';
+            noClickCount = 0;
+        }
+
+        function startGame() {
+            // Spawn initial apple and start game
+            spawnApple();
+            gameRunning = true;
+            gameInterval = setInterval(updateGame, gameSpeed);
+        }
+
+        function restartGame() {
+            // Reset all game variables
+            snake = [{ x: 10, y: 10 }];
+            direction = { x: 1, y: 0 };
+            nextDirection = { x: 1, y: 0 };
+            apples = [];
+            applesEaten = 0;
+            longan = null;
+            longansEaten = 0;
+            firstLonganEaten = false;
+            gameRunning = true;
+            noClickCount = 0;
+            
+            document.getElementById('appleCount').textContent = '0';
+            document.getElementById('score').textContent = '0';
+            document.getElementById('proposalContainer').style.display = 'none';
+            
+            draw();
+        }
+
+        // Initial draw
+        draw();
+    </script>
+</body>
+</html>
